@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>يوميات ماما والبيبي الكيوت</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff0f5;--card:#fff;--tx:#6b4a5e;--sub:#a58396;--pk:#ffb6cf;--bl:#b9e3ff;--yl:#ffe9a8;--gr:#c4f0d3;--lv:#dccbff;--bar:#f6e3ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a2030;--card:#3a2c42;--tx:#fbe8f1;--sub:#c9a9bb;--bar:#52405c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a2030;--card:#3a2c42;--tx:#fbe8f1;--sub:#c9a9bb;--bar:#52405c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;min-height:100vh}
+#app{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--card);border-radius:26px;padding:14px;box-shadow:0 6px 0 rgba(255,150,190,.25);margin-bottom:12px}
+h1{font-size:1.5rem;margin:6px 0;text-align:center}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:0;border-radius:20px;padding:10px 14px;background:var(--pk);color:#5a3248;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+button.alt{background:var(--bl)}button.go{background:var(--gr)}button.lv{background:var(--lv)}
+input{font:inherit;width:100%;padding:10px;border-radius:16px;border:2px solid var(--pk);background:var(--card);color:var(--tx);margin:4px 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{font-size:.82rem}.bar{height:12px;background:var(--bar);border-radius:8px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.msg{background:var(--yl);color:#6b4a2a;border-radius:18px;padding:8px 12px;text-align:center;font-weight:700;margin-bottom:10px}
+.stage{display:grid;gap:12px}
+@media(min-width:620px){.stage{grid-template-columns:1fr 1fr}}
+.scene{position:relative;text-align:center;border-radius:24px;padding:8px;overflow:hidden}
+.scene svg{width:100%;max-width:260px;height:auto;display:block;margin:auto}
+.say{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#6b4a5e;border-radius:16px;padding:4px 10px;font-weight:700;font-size:.9rem;box-shadow:0 3px 0 rgba(0,0,0,.1);min-height:26px}
+.lift{animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(-34px) rotate(-3deg)}50%{transform:translateY(-48px) rotate(3deg)}}
+.rock{animation:rk 1.8s ease-in-out infinite}
+@keyframes rk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.tasks{display:grid;gap:8px}
+.t{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:start;width:100%}
+.t.done{background:var(--gr)}
+.ck{margin-inline-start:auto}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots b{width:12px;height:12px;border-radius:50%;background:var(--bar)}.dots b.on{background:var(--pk)}
+.big{font-size:3rem;text-align:center}
+.zz{animation:zz 2s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+let G={st:0,name:'ماما',baby:'بيبي',s:{full:40,clean:40,joy:60,rest:80},o:'dirty',eye:'o',lift:false,say:'غاغو!',msg:'صباح الخير يا ماما 🌸',done:{},sound:true,rock:false,mouth:'s',over:false};
+let AC=null;
+function tone(f,d,ty='sine',v=.07,t0=0){if(!G.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f[0],t);if(f[1])o.frequency.exponentialRampToValueAtTime(f[1],t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SND={coo(){tone([420,640],.25);tone([520,760],.25,'sine',.06,.28)},bub(){for(let i=0;i<4;i++)tone([500+i*90,900+i*80],.12,'sine',.05,i*.1)},lul(){[392,330,392,523,440,392,330,294].forEach((n,i)=>tone([n],.55,'triangle',.05,i*.5))},pop(){tone([800,300],.1,'square',.03)},yay(){[523,659,784].forEach((n,i)=>tone([n],.2,'triangle',.06,i*.12))}};
+const S=[
+{n:'الصباح وتغيير الملابس',e:'🌅',bg:'#ffe9f0',T:[
+{id:'dp',l:'غيّري الحفاضة',i:'🧷',fx:[0,40,5,-4],o:'diaper',say:'آاا نظيف!',snd:'coo',main:1},
+{id:'su',l:'ألبسيه بدلة قطنية ناعمة',i:'👚',fx:[0,5,10,-4],o:'suit',say:'غاغو! حلوة!',snd:'coo',main:1,need:'dp'},
+{id:'up',l:'ارفعي البيبي صباحًا (زر الرفع)',i:'🙌',main:1,need:'su',lf:1},
+{id:'ks',l:'بوسة على الخد',i:'😘',fx:[0,0,12,2],say:'هيهي 💕',snd:'coo'}]},
+{n:'رضاعة وأكل البيبي',e:'🍼',bg:'#fff4d6',T:[
+{id:'bt',l:'أرضعيه بالببرونة',i:'🍼',fx:[30,0,6,-5],say:'ممم ممم',snd:'coo',main:1,eye:'h'},
+{id:'pu',l:'أطعميه مهروسًا ناعمًا',i:'🥣',fx:[30,-8,8,-5],say:'آم آم!',snd:'coo',main:1,need:'bt'},
+{id:'bp',l:'ارفعيه وربّتي على ظهره',i:'🤱',fx:[0,0,8,-3],say:'غُررب! 🫧',snd:'pop',main:1,need:'pu',lf:1},
+{id:'rs',l:'استراحة قصيرة لماما ☕',i:'☕',fx:[0,0,0,25],say:'',snd:'yay'}]},
+{n:'تحميم بالفقاعات',e:'🛁',bg:'#dff3ff',T:[
+{id:'bh',l:'حمّميه بالماء والفقاعات',i:'🫧',fx:[0,45,12,-6],o:'bath',say:'فقاعات! هيهي',snd:'bub',main:1,eye:'h'},
+{id:'pb',l:'فرقعي الفقاعات',i:'✨',fx:[0,0,10,-2],say:'بوب بوب!',snd:'pop'},
+{id:'tw',l:'ارفعيه ولفّيه بمنشفة دافئة',i:'🧖',fx:[0,15,8,-4],o:'towel',say:'دافي دافي',snd:'coo',main:1,need:'bh',lf:1},
+{id:'rs',l:'استراحة لماما ☕',i:'☕',fx:[0,0,0,25],say:'',snd:'yay'}]},
+{n:'لعب البيبي الصغير',e:'🧸',bg:'#e9f9e8',T:[
+{id:'ty',l:'العبي بالدبدوب والخشخاشة',i:'🧸',fx:[-5,0,25,-6],o:'suit',say:'غاغاغا!',snd:'coo',main:1,eye:'h'},
+{id:'pk',l:'لعبة «بيكابو!» وارفعيه',i:'🙈',fx:[-5,0,25,-6],say:'أوووه طاير!',snd:'coo',main:1,lf:1,eye:'h'},
+{id:'sn',l:'سناك خفيف (بسكويت ذائب)',i:'🍪',fx:[15,-6,8,-3],say:'ممم!',snd:'coo',main:1}]},
+{n:'نوم البيبي والتهويدة',e:'🌙',bg:'#e8e0ff',T:[
+{id:'pj',l:'ألبسيه بيجامة نوم ناعمة',i:'🌛',fx:[0,5,5,-4],o:'pj',say:'ياااوون',snd:'coo',main:1},
+{id:'bl',l:'رضعة خفيفة',i:'🍼',fx:[15,0,5,-3],say:'ممم…',snd:'coo',main:1,need:'pj'},
+{id:'lu',l:'ارفعيه وهزّيه بتهويدة',i:'🎶',fx:[0,0,15,-4],say:'زززز…',snd:'lul',main:1,need:'bl',lf:1,sleep:1}]}
+];
+const cl=v=>Math.max(0,Math.min(100,v));
+function setMsg(m){G.msg=m}
+function baby(){
+ const o=G.o,sk='#ffd9c7',dk='#f5bfa9';let c=o==='suit'?'#ffe08a':o==='pj'?'#cdb8ff':o==='towel'?'#bfe6ff':null;
+ let b='';
+ b+=`<ellipse cx="100" cy="252" rx="55" ry="6" fill="rgba(0,0,0,.1)"/>`;
+ // legs and feet
+ b+=`<ellipse cx="76" cy="222" rx="17" ry="24" fill="${c&&o!=='towel'?c:sk}"/><ellipse cx="124" cy="222" rx="17" ry="24" fill="${c&&o!=='towel'?c:sk}"/><ellipse cx="74" cy="244" rx="15" ry="9" fill="${sk}"/><ellipse cx="126" cy="244" rx="15" ry="9" fill="${sk}"/>`;
+ // body
+ b+=`<ellipse cx="100" cy="182" rx="56" ry="58" fill="${c||sk}"/>`;
+ if(o==='dirty'||o==='diaper')b+=`<path d="M48 198q52 44 104 0v14q-52 40-104 0z" fill="#fff" stroke="#e7d8e0" stroke-width="2"/>${o==='dirty'?'<circle cx="100" cy="212" r="7" fill="#c89a6b"/>':'<path d="M70 210h12M118 210h12" stroke="#ffb6cf" stroke-width="4" stroke-linecap="round"/>'}`;
+ if(o==='suit')b+=`<circle cx="100" cy="150" r="4" fill="#e8a94d"/><circle cx="100" cy="172" r="4" fill="#e8a94d"/><circle cx="100" cy="194" r="4" fill="#e8a94d"/><path d="M74 228h52" stroke="#e8c15c" stroke-width="3"/>`;
+ if(o==='pj')b+=`<text x="72" y="175" font-size="16" fill="#fff">★</text><text x="116" y="200" font-size="14" fill="#fff">☾</text><text x="100" y="158" font-size="12" fill="#fff">★</text>`;
+ if(o==='towel')b+=`<path d="M60 150q40 30 80 0" stroke="#8fcaf0" stroke-width="4" fill="none"/>`;
+ if(o==='bath')b+=`<g fill="#fff" stroke="#bfe6ff" stroke-width="2"><circle cx="70" cy="190" r="16"/><circle cx="100" cy="205" r="20"/><circle cx="132" cy="188" r="15"/><circle cx="88" cy="165" r="12"/><circle cx="122" cy="162" r="11"/></g>`;
+ // arms
+ const sl=c&&o!=='towel'?c:sk;
+ b+=`<ellipse cx="46" cy="168" rx="17" ry="30" transform="rotate(${G.lift?20:12} 46 168)" fill="${sl}"/><ellipse cx="154" cy="168" rx="17" ry="30" transform="rotate(${G.lift?-20:-12} 154 168)" fill="${sl}"/><circle cx="40" cy="${G.lift?192:196}" r="12" fill="${sk}"/><circle cx="160" cy="${G.lift?192:196}" r="12" fill="${sk}"/>`;
+ // head
+ if(o==='towel')b+=`<circle cx="100" cy="92" r="66" fill="#bfe6ff"/>`;
+ b+=`<circle cx="100" cy="96" r="${o==='towel'?56:60}" fill="${sk}"/>`;
+ if(o!=='towel')b+=`<path d="M96 38q-12-18 6-20q10 2 2 14q-4 4-8 6z" fill="#8a5a44"/>`;
+ // chubby cheeks
+ b+=`<ellipse cx="58" cy="118" rx="23" ry="20" fill="#ffb6c8" opacity=".75"/><ellipse cx="142" cy="118" rx="23" ry="20" fill="#ffb6c8" opacity=".75"/>`;
+ // eyes
+ const ey=G.eye==='o'?`<circle cx="76" cy="98" r="9" fill="#4a3040"/><circle cx="124" cy="98" r="9" fill="#4a3040"/><circle cx="79" cy="95" r="3.5" fill="#fff"/><circle cx="127" cy="95" r="3.5" fill="#fff"/>`:G.eye==='h'?`<path d="M66 102q10-14 20 0M114 102q10-14 20 0" stroke="#4a3040" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<path d="M66 98q10 10 20 0M114 98q10 10 20 0" stroke="#4a3040" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ b+=ey;
+ b+=G.mouth==='o'?`<ellipse cx="100" cy="124" rx="9" ry="11" fill="#d9577a"/><ellipse cx="100" cy="129" rx="5" ry="4" fill="#ff9bb5"/>`:`<path d="M88 120q12 12 24 0" stroke="#d9577a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(G.eye==='c')b+=`<text x="150" y="40" font-size="22" class="zz" fill="#9a86d6">z</text><text x="165" y="22" font-size="16" fill="#9a86d6">Z</text>`;
+ let g=`<g>${b}</g>`;
+ let h='';
+ if(G.lift)h=`<g><ellipse cx="22" cy="206" rx="20" ry="14" fill="${dk}" transform="rotate(-25 22 206)"/><ellipse cx="178" cy="206" rx="20" ry="14" fill="${dk}" transform="rotate(25 178 206)"/><rect x="-8" y="208" width="26" height="40" rx="12" fill="#ffc8dd" transform="rotate(-15 5 228)"/><rect x="182" y="208" width="26" height="40" rx="12" fill="#ffc8dd" transform="rotate(15 195 228)"/></g>`;
+ return `<svg viewBox="-10 0 220 262" role="img" aria-label="البيبي">${g}${h}</svg>`;
+}
+function stat(l,k,c){return `<div class="st">${l} ${G.s[k]}%<div class="bar"><i style="width:${G.s[k]}%;background:${c}"></i></div></div>`}
+function render(){
+ const A=$('#app');
+ const top=`<div class="top"><b>🍼 يوميات ماما والبيبي</b><button class="alt" onclick="tg()" aria-label="الصوت">${G.sound?'🔊 الصوت':'🔇 كتم'}</button></div>`;
+ if(G.st===-1){A.innerHTML=`<div class="card">${top}<div class="big">👶🎀</div><h1>يوميات ماما والبيبي الكيوت</h1><p style="text-align:center;color:var(--sub)">يومٌ كامل من العناية بأحلى بيبي سمين بخدود وردية 💗</p><label>اسم ماما</label><input id="nm" value="${G.name}"><label>اسم البيبي</label><input id="bn" value="${G.baby}"><button class="go" style="width:100%" onclick="start()">ابدأ اليوم ✨</button></div>`;return}
+ if(G.over){const a=Math.round((G.s.full+G.s.clean+G.s.joy+G.s.rest)/4),stars=a>75?3:a>50?2:1;A.innerHTML=`<div class="card">${top}<div class="big">${'⭐'.repeat(stars)}</div><h1>نام ${G.baby} بسلام 🌙</h1><div class="scene" style="background:${S[4].bg}">${baby()}</div><p style="text-align:center">يا ${G.name}، يومٌ جميل! متوسط الاعتناء: <b>${a}%</b></p><div class="card stats">${stat('🍼 الشبع','full','#ffb347')}${stat('🫧 النظافة','clean','#6cc4f5')}${stat('💖 سعادة البيبي','joy','#ff8fb3')}${stat('☕ راحة ماما','rest','#9bd88f')}</div><button class="go" style="width:100%" onclick="restart()">أعيدي اليوم 🔁</button></div>`;return}
+ const st=S[G.st],all=st.T.filter(t=>t.main).every(t=>G.done[t.id]);
+ let tk=st.T.map(t=>{const ok=!t.need||G.done[t.need],d=G.done[t.id]&&t.main;return `<button class="t ${d?'done':''}" ${(d||!ok||t.lf&&t.id==='up')?'disabled':''} onclick="act('${t.id}')"><span>${t.i}</span><span>${t.l}</span><span class="ck">${d?'✅':t.main?'⭐':''}</span></button>`}).join('');
+ A.innerHTML=`<div class="card">${top}<div class="msg">${G.msg}</div><div class="stats">${stat('🍼 الشبع','full','#ffb347')}${stat('🫧 النظافة','clean','#6cc4f5')}${stat('💖 سعادة البيبي','joy','#ff8fb3')}${stat('☕ راحة ماما','rest','#9bd88f')}</div></div>
+ <div class="card"><div class="dots">${S.map((_,i)=>`<b class="${i<=G.st?'on':''}"></b>`).join('')}</div><h1>${st.e} ${G.st+1}. ${st.n}</h1>
+ <div class="stage"><div class="scene" style="background:${st.bg}"><div class="say">${G.say}</div><div class="${G.lift?'lift':G.rock?'rock':''}">${baby()}</div>
+ <button class="lv" onclick="lift()">${G.lift?'أنزلي البيبي بلطف 🛏️':'ارفعي البيبي بيديكِ 🙌'}</button></div>
+ <div class="tasks">${tk}<button class="go" ${all?'':'disabled'} onclick="next()">${G.st===4?'انتهى اليوم 🌙':'المرحلة التالية ➡️'}</button></div></div></div>`;
+}
+function tg(){G.sound=!G.sound;render()}
+function start(){G.name=$('#nm').value.trim()||'ماما';G.baby=$('#bn').value.trim()||'بيبي';G.st=0;G.msg=`صباح الخير يا ${G.name}! ${G.baby} صحي 🌸`;SND.coo();render()}
+function restart(){G={...G,st:0,s:{full:40,clean:40,joy:60,rest:80},o:'dirty',eye:'o',lift:false,say:'غاغو!',msg:'يوم جديد! 🌸',done:{},rock:false,over:false};render()}
+function mouthPulse(){G.mouth='o';render();setTimeout(()=>{G.mouth='s';render()},1000)}
+function lift(){
+ G.lift=!G.lift;
+ if(G.lift){G.say='أوووه طاير! 🕊️';G.eye='h';G.s.joy=cl(G.s.joy+6);G.s.rest=cl(G.s.rest-2);SND.coo();G.msg=`${G.name} رفعت ${G.baby} عاليًا بيديها!`;if(G.st===0&&G.done.su&&!G.done.up){G.done.up=1;G.msg='رفع صباحي جميل! ☀️'}}
+ else{G.say='غاغو 😊';G.eye=G.st===4&&G.done.lu?'c':'o';G.msg='أنزلتِه بلطف 💗'}
+ render()}
+function act(id){
+ const t=S[G.st].T.find(x=>x.id===id);if(!t)return;
+ if(t.fx)['full','clean','joy','rest'].forEach((k,i)=>G.s[k]=cl(G.s[k]+t.fx[i]));
+ if(t.o)G.o=t.o;if(t.main)G.done[id]=1;
+ G.say=t.say||G.say;if(t.snd)SND[t.snd]();
+ G.eye=t.eye||'o';G.msg=`${t.i} ${t.l} ✔️`;
+ if(t.lf&&id!=='up'){G.lift=true;G.rock=!!t.sleep}
+ if(t.sleep){G.eye='c';G.msg=`شششش… ${G.baby} يغمض عينيه وينام 😴`}
+ G.mouth='o';render();
+ if(t.lf&&!t.sleep)setTimeout(()=>{G.lift=false;G.mouth='s';render()},2800);else setTimeout(()=>{G.mouth='s';render()},900);
+ if(t.sleep)setTimeout(()=>{G.lift=false;G.rock=false;render()},3600)}
+function next(){
+ G.lift=false;G.rock=false;G.eye='o';G.done={};
+ if(G.st===4){G.over=true;SND.yay();render();return}
+ G.st++;G.say='غاغو!';G.msg=['','','لنذهب للحمّام! 🛁','حان وقت اللعب! 🧸','المساء جاء… ونعسان 🌙'][G.st]||'';
+ if(G.st===1)G.msg='الجوع! 🍼 حان وقت الأكل';
+ SND.yay();render()}
+G.st=-1;render();
+</script>
+</body>
+</html>
